@@ -1,4 +1,4 @@
-import type { CommandCentreSummary, Opportunity } from './types'
+import type { CommandCentreSummary, Opportunity, Event, WeatherSummary, TransportAlert } from './types'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
 
@@ -12,4 +12,7 @@ export const api = {
   getCommandCentreSummary: () => get<CommandCentreSummary>('/command-centre/summary'),
   getOpportunities: (page = 1) => get<{ data: Opportunity[]; total: number }>(`/opportunities?page=${page}`),
   getOpportunity: (id: string) => get<Opportunity>(`/opportunities/${id}`),
+  getUpcomingEvents: () => get<{ data: Event[] }>('/events'),
+  getWeatherSummary: () => get<WeatherSummary>('/weather/summary'),
+  getTransportAlerts: () => get<{ data: TransportAlert[] }>('/transport/alerts'),
 }

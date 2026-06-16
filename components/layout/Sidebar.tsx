@@ -4,43 +4,44 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import Image from 'next/image'
 import {
-  Zap, Sparkles, CalendarDays, CloudSun, Train,
-  Megaphone, Paintbrush, Calendar, BarChart3, Settings,
-  ChevronLeft, ChevronRight, LogOut
+  LayoutDashboard, Sparkles, CalendarDays,
+  Paintbrush, Calendar, Settings,
+  ChevronLeft, LogOut, FolderKanban, BrainCircuit, TrendingUp, Calculator
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const NAV_GROUPS = [
   {
-    label: 'INTELLIGENCE',
+    label: 'INTEL',
     items: [
-      { href: '/', label: 'Command Centre', icon: Zap },
-      { href: '/opportunity-feed', label: 'Opportunity Feed', icon: Sparkles, badge: true },
-      { href: '/events', label: 'Upcoming Events', icon: CalendarDays },
-      { href: '/weather-intelligence', label: 'Weather Intel', icon: CloudSun },
-      { href: '/transport', label: 'Transport Intel', icon: Train },
+      { href: '/',                  label: 'Dashboard',    icon: LayoutDashboard },
+      { href: '/opportunity-feed',  label: 'Opportunities', icon: Sparkles, badge: true },
+      { href: '/events',            label: 'Events',        icon: CalendarDays },
     ],
   },
   {
     label: 'STUDIO',
     items: [
-      { href: '/campaign-studio', label: 'Campaign Studio', icon: Megaphone },
-      { href: '/creative-studio', label: 'Creative Studio', icon: Paintbrush },
-      { href: '/calendar', label: 'Opportunity Cal.', icon: Calendar },
+      { href: '/campaign-studio',  label: 'Campaigns',  icon: FolderKanban },
+      { href: '/creative-studio',        label: 'Creative',    icon: Paintbrush },
+      { href: '/competitor-intelligence', label: 'Competitors', icon: TrendingUp },
+      { href: '/media-budget',     label: 'Budget',     icon: Calculator },
+      { href: '/calendar',         label: 'Calendar',   icon: Calendar },
     ],
   },
   {
-    label: 'INSIGHTS',
+    label: 'BRAND',
     items: [
-      { href: '/analytics', label: 'Analytics', icon: BarChart3 },
-      { href: '/settings', label: 'Settings', icon: Settings },
+      { href: '/brand-voice', label: 'Brand Voice', icon: BrainCircuit },
+      { href: '/settings',    label: 'Settings',    icon: Settings },
     ],
   },
 ]
 
 export default function Sidebar() {
-  const pathname = usePathname()
-  const router = useRouter()
+  const pathname  = usePathname()
+  const router    = useRouter()
   const [collapsed, setCollapsed] = useState(false)
 
   const handleLogout = () => {
@@ -51,92 +52,148 @@ export default function Sidebar() {
   return (
     <aside
       className={cn(
-        'flex flex-col h-screen sticky top-0 z-40 transition-all duration-300',
-        'border-r',
-        collapsed ? 'w-16' : 'w-[260px]'
+        'hidden md:flex flex-col h-screen sticky top-0 z-40 border-r transition-[width] duration-200',
+        collapsed ? 'w-[64px]' : 'w-[240px]'
       )}
-      style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
+      style={{
+        backgroundColor: 'var(--sidebar)',
+        borderColor: 'var(--color-border)',
+      }}
     >
-      {/* Logo */}
+      {/* ── Logo ── */}
       <div
         className={cn(
-          'flex items-center gap-3 border-b',
-          collapsed ? 'px-3 py-4 justify-center' : 'px-4 py-4'
+          'flex items-center h-[64px] border-b flex-shrink-0 transition-all duration-200',
+          collapsed ? 'px-4 justify-center' : 'px-5 gap-3'
         )}
         style={{ borderColor: 'var(--color-border)' }}
       >
-        <div className="flex-shrink-0">
-          <Image
-            src="/brand/logo.png"
-            alt="Zig icon"
-            width={36}
-            height={36}
-            priority
-          />
+        <div
+          className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border"
+          style={{
+            backgroundColor: 'var(--foreground)',
+            borderColor: 'var(--border)',
+          }}
+        >
+          <Image src="/brand/logo.png" alt="Zig" width={20} height={20} priority />
         </div>
-        {!collapsed && (
-          <div className="flex items-center gap-1">
-            <span className="font-black text-base leading-none" style={{ color: 'var(--color-text-1)' }}>
-              ZigPulse
-            </span>
-            <span
-              className="text-[10px] font-bold px-1 py-0.5 rounded ml-1"
-              style={{ backgroundColor: 'var(--color-ai-dim)', color: 'var(--color-ai)' }}
+        <AnimatePresence initial={false}>
+          {!collapsed && (
+            <motion.div
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="flex items-center gap-2 min-w-0"
             >
-              AI
-            </span>
-          </div>
-        )}
+              <span
+                className="font-semibold text-base leading-none truncate"
+                style={{ color: 'var(--color-text-1)' }}
+              >
+                ZigPulse
+              </span>
+              <span
+                className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md flex-shrink-0"
+                style={{ backgroundColor: 'var(--color-primary-dim)', color: 'var(--color-primary)' }}
+              >
+                AI
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 py-3 overflow-y-auto px-2 space-y-4">
+      {/* ── Navigation ── */}
+      <nav className="flex-1 py-3 overflow-y-auto px-2.5 space-y-1">
         {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
-            {!collapsed && (
-              <p
-                className="text-[10px] font-semibold uppercase tracking-widest px-3 mb-1"
-                style={{ color: 'var(--color-text-3)' }}
-              >
-                {group.label}
-              </p>
-            )}
+          <div key={group.label} className="mb-2">
+            <AnimatePresence initial={false}>
+              {!collapsed && (
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="text-[10px] font-bold uppercase tracking-[0.12em] px-3 mb-1.5 mt-2"
+                  style={{ color: 'var(--color-text-3)' }}
+                >
+                  {group.label}
+                </motion.p>
+              )}
+            </AnimatePresence>
+
             {group.items.map(({ href, label, icon: Icon, badge }) => {
-              const active = pathname === href
+              const active = pathname === href || (href !== '/' && pathname.startsWith(href))
               return (
                 <Link
                   key={href}
                   href={href}
                   title={collapsed ? label : undefined}
                   className={cn(
-                    'flex items-center gap-3 my-0.5 px-3 py-2.5 rounded-xl transition-all duration-200 min-h-[44px] group relative',
-                    collapsed && 'justify-center'
+                    'relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors duration-150 group',
+                    collapsed && 'justify-center px-0'
                   )}
                   style={
                     active
-                      ? { backgroundColor: 'var(--color-primary)', color: '#fff' }
+                      ? {
+                          backgroundColor: 'var(--foreground)',
+                          color: 'var(--background)',
+                        }
                       : { color: 'var(--color-text-2)' }
                   }
-                  onMouseEnter={(e) => {
+                  onMouseEnter={e => {
                     if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--color-surface-2)'
                   }}
-                  onMouseLeave={(e) => {
+                  onMouseLeave={e => {
                     if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = ''
                   }}
                 >
                   <Icon
                     size={18}
-                    className="flex-shrink-0"
-                    style={active ? { color: '#fff' } : { color: 'var(--color-text-3)' }}
+                    className="flex-shrink-0 transition-transform duration-150 group-hover:scale-110"
+                    style={{ color: active ? 'var(--background)' : 'var(--color-text-3)' }}
                   />
-                  {!collapsed && (
-                    <span className="text-sm font-medium">{label}</span>
-                  )}
+
+                  <AnimatePresence initial={false}>
+                    {!collapsed && (
+                      <motion.span
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -6 }}
+                        transition={{ duration: 0.15 }}
+                        className="text-sm font-medium truncate leading-none"
+                        style={{ color: active ? 'var(--background)' : 'var(--color-text-1)' }}
+                      >
+                        {label}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Active indicator dot */}
                   {active && !collapsed && (
-                    <span className="ml-auto w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#F5C400' }} />
+                    <span
+                      className="ml-auto w-1.5 h-1.5 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: 'var(--color-primary)' }}
+                    />
                   )}
+
+                  {/* Notification badge */}
                   {badge && !active && (
-                    <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500" />
+                    <span className="absolute top-2 right-2 w-2 h-2 rounded-full border-2 border-background" style={{ backgroundColor: 'var(--danger)' }} />
+                  )}
+
+                  {/* Tooltip for collapsed */}
+                  {collapsed && (
+                    <span
+                      className="absolute left-full ml-3 px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 z-50"
+                      style={{
+                        backgroundColor: 'var(--color-text-1)',
+                        color: 'var(--color-surface)',
+                        boxShadow: 'var(--shadow-md)',
+                      }}
+                    >
+                      {label}
+                    </span>
                   )}
                 </Link>
               )
@@ -145,43 +202,58 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Footer */}
-      <div className="border-t p-3" style={{ borderColor: 'var(--color-border)' }}>
-        {!collapsed && (
-          <div
-            className="flex items-center gap-2 px-2 py-2 mb-2 rounded-xl"
-            style={{ backgroundColor: 'var(--color-surface-2)' }}
-          >
-            <div
-              className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
-              style={{ background: 'var(--color-primary)' }}
-            >
-              <span className="text-xs font-black" style={{ color: '#ffffff' }}>CDG</span>
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold truncate" style={{ color: 'var(--color-text-1)' }}>Marketing Team</p>
-              <p className="text-xs truncate" style={{ color: 'var(--color-text-3)' }}>Singapore</p>
-            </div>
-          </div>
-        )}
+      {/* ── Footer ── */}
+      <div className="border-t p-3 space-y-1 flex-shrink-0" style={{ borderColor: 'var(--color-border)' }}>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 w-full px-3 py-2 rounded-xl transition-colors min-h-[40px] mb-1"
+          className={cn(
+            'flex items-center gap-3 w-full px-3 py-2.5 rounded-xl transition-colors duration-150 group',
+            collapsed && 'justify-center'
+          )}
           style={{ color: 'var(--color-text-3)' }}
-          aria-label="Sign out"
-          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--color-surface-2)' }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '' }}
+          title="Sign out"
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--color-surface-2)'
+            ;(e.currentTarget as HTMLElement).style.color = 'var(--color-danger)'
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = ''
+            ;(e.currentTarget as HTMLElement).style.color = 'var(--color-text-3)'
+          }}
         >
-          <LogOut size={16} className="flex-shrink-0" />
-          {!collapsed && <span className="text-sm font-medium">Sign Out</span>}
+          <LogOut size={17} className="flex-shrink-0 transition-transform group-hover:translate-x-0.5" />
+          <AnimatePresence initial={false}>
+            {!collapsed && (
+              <motion.span
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="text-sm font-semibold"
+              >
+                Sign Out
+              </motion.span>
+            )}
+          </AnimatePresence>
         </button>
+
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center justify-center w-full py-2 rounded-xl transition-colors min-h-[40px]"
+          className={cn(
+            'flex items-center justify-center w-full py-2.5 rounded-xl transition-colors duration-150',
+            collapsed ? 'px-0' : 'px-3'
+          )}
           style={{ color: 'var(--color-text-3)' }}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand' : 'Collapse'}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--color-surface-2)' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '' }}
         >
-          {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+          <motion.div
+            animate={{ rotate: collapsed ? 0 : 180 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <ChevronLeft size={16} />
+          </motion.div>
         </button>
       </div>
     </aside>
